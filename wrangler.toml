@@ -1,0 +1,28 @@
+name = "cf-ai-code-reviewer"
+main = "src/worker.ts"
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Workers AI Binding
+[ai]
+binding = "AI"
+
+# Durable Objects (commented out for free tier deployment)
+# Note: Session history disabled - uncomment when upgrading to paid plan
+# [[durable_objects.bindings]]
+# name = "REVIEW_SESSION"
+# class_name = "ReviewSession"
+# script_name = "cf-ai-code-reviewer"
+
+# [[migrations]]
+# tag = "v1"
+# new_classes = ["ReviewSession"]
+
+# Optional: KV for additional storage
+# [[kv_namespaces]]
+# binding = "REVIEW_HISTORY"
+# id = "your-kv-namespace-id"
+
+# Environment Variables (add these via dashboard or wrangler secret)
+# [vars]
+# RATE_LIMIT_PER_MIN = "10"
