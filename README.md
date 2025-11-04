@@ -6,7 +6,6 @@
 [![Workers AI](https://img.shields.io/badge/Workers-AI-blue)](https://ai.cloudflare.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.3-blue?logo=typescript)](https://www.typescriptlang.org/)
 
-**Built for Cloudflare Summer 2026 Internship Application :))**
 
 ---
 
@@ -218,7 +217,7 @@ cf_ai_code_reviewer/
 
 ## Acknowledgments
 
-Built by **Vighnesh Prabhu** for the internship consideration!
+Built by **Vighnesh Prabhu** :))
 
 ### Technologies
 - [Cloudflare Workers](https://workers.cloudflare.com/)
