@@ -6,6 +6,22 @@
 [![Workers AI](https://img.shields.io/badge/Workers-AI-blue)](https://ai.cloudflare.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.3-blue?logo=typescript)](https://www.typescriptlang.org/)
 
+---
+
+## Table of Contents
+
+- [What It Does](#what-it-does)
+- [Live Demo](#live-demo)
+- [Architecture](#architecture)
+- [Running Locally](#running-locally)
+- [Key Features](#key-features)
+- [Performance](#performance)
+- [Example Test Cases](#example-test-cases)
+- [Project Structure](#project-structure)
+- [Screenshots](#screenshots)
+- [Technical Highlights](#technical-highlights)
+- [Future Enhancements](#potential-future-integrations)
+- [Contact](#contact)
 
 ---
 
@@ -195,13 +211,196 @@ cf_ai_code_reviewer/
 **Note:** The UI is currently embedded in `worker.ts` as a single-page application. The `ui/pages/` directory is reserved for future multi-page expansion.
 
 ---
+## Screenshots
 
-## Requirements Met
+### Main Interface
+![Main Interface](screenshots/main-interface.png)
+*Clean, intuitive UI with code input and language selector*
 
-- **LLM:** Workers AI (Llama 3.3 70B)  
-- **Workflow:** Durable Objects + parallel agents  
-- **User Input:** Web UI with code textarea  
-- **Memory:** Session history in Durable Objects  
+### Security Analysis in Action
+Code example
+```
+// Vulnerable authentication and data handling
+const express = require('express');
+const app = express();
+
+app.post('/login', (req, res) => {
+  const username = req.body.username;
+  const password = req.body.password;
+  
+  // SQL Injection vulnerability
+  const query = "SELECT * FROM users WHERE username = '" + username + 
+                "' AND password = '" + password + "'";
+  db.query(query, (err, results) => {
+    if (results.length > 0) {
+      // Storing sensitive data in localStorage
+      res.send('<script>localStorage.setItem("token", "' + results[0].token + '")</script>');
+    }
+  });
+});
+
+app.get('/eval', (req, res) => {
+  // Dangerous eval usage
+  eval(req.query.code);
+});
+
+app.get('/user/:id', (req, res) => {
+  // Direct parameter interpolation
+  const userId = req.params.id;
+  db.query(`SELECT * FROM users WHERE id = ${userId}`);
+});
+```
+![Security Analysis](screenshots/security-analysis.png)
+*Real-time detection of SQL injection and dangerous eval() usage*
+
+
+### Performance Insights
+```
+def find_duplicates(arr):
+    duplicates = []
+    
+    # O(n²) nested loop - very inefficient!
+    for i in range(len(arr)):
+        for j in range(len(arr)):
+            if i != j and arr[i] == arr[j]:
+                if arr[i] not in duplicates:
+                    duplicates.append(arr[i])
+    
+    return duplicates
+
+def process_data(data):
+    results = []
+    
+    # Unnecessary repeated calculations
+    for item in data:
+        for i in range(len(data)):
+            for j in range(len(data)):
+                # Triple nested loop - O(n³)
+                if data[i] + data[j] == item:
+                    results.append((data[i], data[j], item))
+    
+    return results
+
+def search_in_list(items, target):
+    # Linear search instead of using set/dict
+    for i in range(len(items)):
+        for item in items:
+            if item == target:
+                return True
+    return False
+
+# Memory leak - growing list without bounds
+global_cache = []
+
+def cache_everything(data):
+    # Never clears, keeps growing
+    global_cache.append(data)
+    return data
+```
+![Performance Analysis](screenshots/performance-analysis.png)
+*Identifying O(n²) complexity and optimization opportunities*
+
+### Style Recommendations
+```
+// Poor naming and code style
+function a(x,y){return x+y}
+function b(x,y){return x-y}
+var c=10;var d=20;
+
+function processUserData(u,p,e,a){
+var result={};result.name=u;result.pwd=p;result.em=e;result.ag=a;
+if(result.ag<18){return null;}
+else{return result;}
+}
+
+class X{
+constructor(a,b,c){this.a=a;this.b=b;this.c=c;}
+m1(){return this.a+this.b;}
+m2(){return this.b*this.c;}
+}
+
+// No error handling
+function divide(x,y){
+return x/y;
+}
+
+// Magic numbers everywhere
+function calculatePrice(qty){
+var price=qty*42.5;
+if(qty>10){price=price*0.9;}
+if(qty>50){price=price*0.85;}
+return price+price*0.15;
+}
+
+// Duplicated code
+function getUserById(id){
+const query="SELECT * FROM users WHERE id="+id;
+const result=db.query(query);
+return result;
+}
+function getUserByEmail(email){
+const query="SELECT * FROM users WHERE email='"+email+"'";
+const result=db.query(query);
+return result;
+}
+```
+![Style Analysis](screenshots/style-analysis.png)
+*Code quality suggestions for better maintainability*
+
+### Overall Score (Good example- TS)
+```
+import { z } from 'zod';
+
+// Input validation schema
+const UserSchema = z.object({
+  email: z.string().email(),
+  name: z.string().min(2).max(50),
+  age: z.number().int().positive().max(120),
+});
+
+/**
+ * Creates a user with proper validation and security
+ * @param userData - User information to create
+ * @returns Created user with ID
+ */
+export async function createUser(userData: unknown) {
+  try {
+    // Validate input
+    const validated = UserSchema.parse(userData);
+    
+    // Parameterized query prevents SQL injection
+    const result = await db.query(
+      'INSERT INTO users (email, name, age) VALUES ($1, $2, $3) RETURNING *',
+      [validated.email, validated.name, validated.age]
+    );
+    
+    return { success: true, user: result.rows[0] };
+  } catch (error) {
+    console.error('User creation failed:', error);
+    throw new Error('Failed to create user');
+  }
+}
+
+/**
+ * Finds unique items efficiently in O(n) time
+ */
+export const getUnique = <T>(items: T[]): T[] => [...new Set(items)];
+
+// Named constants instead of magic numbers
+export const MAX_RETRIES = 3;
+export const TIMEOUT_MS = 5000;
+```
+![Code Score](screenshots/overall-score.png)
+*Comprehensive scoring based on all three analysis dimensions*
+
+---
+
+## Technical Highlights
+
+- **LLM Integration:** Workers AI with Llama 3.3 70B Instruct FP8 for edge-native inference
+- **Multi-Agent Architecture:** Three specialized agents with parallel execution and workflow coordination
+- **Interactive UI:** Real-time code analysis with language detection and intuitive web interface
+- **Stateful Sessions:** Durable Objects for persistent review history and conversation context
 
 ---
 
@@ -235,4 +434,3 @@ Built by **Vighnesh Prabhu** :))
 🐙 [GitHub](https://github.com/vighz)
 
 ---
-
